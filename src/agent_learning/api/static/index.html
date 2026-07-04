@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Learning Console</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f8;
+      --panel: #ffffff;
+      --ink: #172026;
+      --muted: #66727c;
+      --line: #d9e0e5;
+      --accent: #0f766e;
+      --accent-strong: #0b5f59;
+      --danger: #b42318;
+      --warn: #a15c07;
+      --ok: #137333;
+      --soft: #edf3f2;
+      --code: #101820;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 650;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: grid;
+      grid-template-columns: minmax(310px, 390px) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .band {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 9px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 94px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 34px;
+      padding: 7px 11px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-strong);
+    }
+
+    button.danger {
+      border-color: #f0b8b1;
+      color: var(--danger);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .status-pill,
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 24px;
+      border-radius: 6px;
+      padding: 3px 8px;
+      background: #eef2f6;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pill {
+      min-height: 32px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.ok {
+      background: var(--ok);
+    }
+
+    .dot.err {
+      background: var(--danger);
+    }
+
+    .badge.completed,
+    .badge.approved,
+    .badge.ok {
+      background: #e8f5ee;
+      color: var(--ok);
+    }
+
+    .badge.awaiting_approval,
+    .badge.pending {
+      background: #fff4e0;
+      color: var(--warn);
+    }
+
+    .badge.blocked,
+    .badge.failed,
+    .badge.rejected {
+      background: #fdeceb;
+      color: var(--danger);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 74px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      min-height: 36px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab.active {
+      border-bottom-color: var(--accent);
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--muted);
+      background: #f8fafb;
+      font-weight: 650;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .notice {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--code);
+      color: #e6edf3;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 260px;
+      max-height: 650px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <h1>Agent Learning Console</h1>
+      <div class="status-pill">
+        <span class="dot" id="healthDot"></span>
+        <span id="healthText">checking</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="band">
+        <h2>登录身份</h2>
+        <div class="row">
+          <div>
+            <label for="userId">user_id</label>
+            <input id="userId" value="user_001" autocomplete="off">
+          </div>
+          <div>
+            <label for="password">password</label>
+            <input id="password" type="password" value="AgentLearningPassword_2026" autocomplete="current-password">
+          </div>
+        </div>
+        <div class="actions">
+          <button id="registerBtn">注册</button>
+          <button class="primary" id="loginBtn">登录</button>
+          <button id="meBtn">验证身份</button>
+        </div>
+        <div id="authNotice" class="notice" style="margin-top:12px;">请先注册或登录，再调用 Run 接口。</div>
+      </div>
+
+      <div class="band">
+        <h2>创建 Run</h2>
+        <label for="priority">priority</label>
+        <select id="priority">
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+          <option value="low">low</option>
+        </select>
+
+        <label for="task">task</label>
+        <textarea id="task">读取 workspace/demo.txt，并简要说明内容。</textarea>
+
+        <div class="actions">
+          <button class="primary" id="createRunBtn">创建并执行</button>
+          <button id="healthBtn">健康检查</button>
+        </div>
+      </div>
+
+      <div class="band">
+        <h2>查询 Run</h2>
+        <label for="runId">run_id</label>
+        <input id="runId" autocomplete="off">
+        <div class="actions">
+          <button class="primary" id="loadRunBtn">查询状态</button>
+          <button id="loadEventsBtn">查询事件</button>
+        </div>
+      </div>
+
+      <div class="band">
+        <h2>人工审批</h2>
+        <div id="approvalNotice" class="notice">当前没有 pending approval。</div>
+        <label for="approvalNote">note</label>
+        <textarea id="approvalNote" placeholder="可选"></textarea>
+        <div class="actions">
+          <button class="primary" id="approveBtn" disabled>批准</button>
+          <button class="danger" id="rejectBtn" disabled>拒绝</button>
+        </div>
+      </div>
+
+      <div class="band">
+        <h2>全局审批队列</h2>
+        <div class="actions">
+          <button class="primary" id="loadQueueBtn">查询队列</button>
+        </div>
+        <div id="queueList" class="notice" style="margin-top:12px;">仅 approver 可查询。</div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="summary">
+        <div class="metric">
+          <span>状态</span>
+          <strong id="metricStatus">-</strong>
+        </div>
+        <div class="metric">
+          <span>Revision</span>
+          <strong id="metricRevision">0</strong>
+        </div>
+        <div class="metric">
+          <span>事件</span>
+          <strong id="metricEvents">0</strong>
+        </div>
+        <div class="metric">
+          <span>审批</span>
+          <strong id="metricApprovals">0</strong>
+        </div>
+      </div>
+
+      <div class="band">
+        <div class="tabs">
+          <button class="tab active" data-view="overview">概览</button>
+          <button class="tab" data-view="events">事件</button>
+          <button class="tab" data-view="json">JSON</button>
+        </div>
+
+        <div class="view active" id="view-overview">
+          <h2>Plan Steps</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>目标</th>
+                  <th>完成标准</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody id="planRows">
+                <tr><td colspan="4" class="notice">暂无数据</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Approvals</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>工具</th>
+                  <th>参数键</th>
+                  <th>状态</th>
+                  <th>备注</th>
+                </tr>
+              </thead>
+              <tbody id="approvalRows">
+                <tr><td colspan="5" class="notice">暂无数据</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="view" id="view-events">
+          <div class="timeline" id="eventList">
+            <div class="notice">暂无事件</div>
+          </div>
+        </div>
+
+        <div class="view" id="view-json">
+          <pre id="jsonOutput">{}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentRun = null;
+    let currentEvents = null;
+    let currentQueue = null;
+    let pendingApproval = null;
+    let accessToken = "";
+    let busy = false;
+
+    const els = {
+      healthDot: document.getElementById("healthDot"),
+      healthText: document.getElementById("healthText"),
+      userId: document.getElementById("userId"),
+      password: document.getElementById("password"),
+      authNotice: document.getElementById("authNotice"),
+      priority: document.getElementById("priority"),
+      task: document.getElementById("task"),
+      runId: document.getElementById("runId"),
+      approvalNote: document.getElementById("approvalNote"),
+      approvalNotice: document.getElementById("approvalNotice"),
+      queueList: document.getElementById("queueList"),
+      registerBtn: document.getElementById("registerBtn"),
+      loginBtn: document.getElementById("loginBtn"),
+      meBtn: document.getElementById("meBtn"),
+      createRunBtn: document.getElementById("createRunBtn"),
+      healthBtn: document.getElementById("healthBtn"),
+      loadRunBtn: document.getElementById("loadRunBtn"),
+      loadEventsBtn: document.getElementById("loadEventsBtn"),
+      loadQueueBtn: document.getElementById("loadQueueBtn"),
+      approveBtn: document.getElementById("approveBtn"),
+      rejectBtn: document.getElementById("rejectBtn"),
+      metricStatus: document.getElementById("metricStatus"),
+      metricRevision: document.getElementById("metricRevision"),
+      metricEvents: document.getElementById("metricEvents"),
+      metricApprovals: document.getElementById("metricApprovals"),
+      planRows: document.getElementById("planRows"),
+      approvalRows: document.getElementById("approvalRows"),
+      eventList: document.getElementById("eventList"),
+      jsonOutput: document.getElementById("jsonOutput")
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function authHeaders() {
+      if (!accessToken) {
+        return {};
+      }
+
+      return {
+        "Authorization": `Bearer ${accessToken}`
+      };
+    }
+
+    async function publicRequest(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+
+      const text = await response.text();
+      let body = null;
+
+      if (text) {
+        try {
+          body = JSON.parse(text);
+        } catch {
+          body = { raw: text };
+        }
+      }
+
+      if (!response.ok) {
+        const detail = body && body.detail ? body.detail : response.statusText;
+        throw new Error(`${response.status} ${detail}`);
+      }
+
+      return body;
+    }
+
+    async function request(path, options = {}) {
+      return publicRequest(path, {
+        ...options,
+        headers: {
+          ...authHeaders(),
+          ...(options.headers || {})
+        }
+      });
+    }
+
+    function setBusy(value) {
+      busy = value;
+      [
+        els.createRunBtn,
+        els.healthBtn,
+        els.loadRunBtn,
+        els.loadEventsBtn,
+        els.loadQueueBtn,
+        els.registerBtn,
+        els.loginBtn,
+        els.meBtn
+      ].forEach((button) => {
+        button.disabled = value;
+      });
+
+      renderApprovalPanel();
+    }
+
+    function setHealth(ok, text) {
+      els.healthDot.className = ok ? "dot ok" : "dot err";
+      els.healthText.textContent = text;
+    }
+
+    async function checkHealth() {
+      try {
+        const body = await publicRequest("/health");
+        setHealth(body.status === "ok", body.status);
+      } catch (error) {
+        setHealth(false, error.message);
+      }
+    }
+
+    async function registerUser() {
+      setBusy(true);
+      try {
+        const body = await publicRequest("/api/v1/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            user_id: els.userId.value.trim(),
+            password: els.password.value
+          })
+        });
+
+        els.authNotice.textContent = `已注册：${body.user_id} (${body.role})`;
+        renderJsonObject({ user: body });
+      } catch (error) {
+        showError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function loginUser() {
+      setBusy(true);
+      try {
+        const formBody = new URLSearchParams({
+          username: els.userId.value.trim(),
+          password: els.password.value
+        });
+
+        const body = await publicRequest("/api/v1/auth/token", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: formBody.toString()
+        });
+
+        accessToken = body.access_token;
+        window.currentRefreshToken = body.refresh_token;
+        els.authNotice.textContent = `已登录：${els.userId.value.trim()}，Access Token 有效 ${body.access_expires_in_seconds} 秒`;
+        renderJsonObject({ token: body });
+      } catch (error) {
+        showError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function loadCurrentUser() {
+      setBusy(true);
+      try {
+        const body = await request("/api/v1/auth/me");
+
+        els.authNotice.textContent = `当前身份：${body.user_id} (${body.role})`;
+        renderJsonObject({ me: body });
+      } catch (error) {
+        showError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function createRun() {
+      setBusy(true);
+      try {
+        currentRun = await request("/api/v1/runs", {
+          method: "POST",
+          body: JSON.stringify({
+            task: els.task.value,
+            priority: els.priority.value
+          })
+        });
+        currentEvents = null;
+        els.runId.value = currentRun.run_id;
+        renderAll();
+        await loadEvents(false);
+      } catch (error) {
+        showError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function loadRun() {
+      const runId = els.runId.value.trim();
+      if (!runId) {
+        showError(new Error("run_id 不能为空"));
+        return;
+      }
+
+      setBusy(true);
+      try {
+        currentRun = await request(`/api/v1/runs/${encodeURIComponent(runId)}`);
+        renderAll();
+      } catch (error) {
+        showError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function loadEvents(showBusy = true) {
+      const runId = els.runId.value.trim();
+      if (!runId) {
+        showError(new Error("run_id 不能为空"));
+        return;
+      }
+
+      if (showBusy) {
+        setBusy(true);
+      }
+
+      try {
+        currentEvents = await request(`/api/v1/runs/${encodeURIComponent(runId)}/events`);
+        renderEvents();
+        renderJson();
+      } catch (error) {
+        showError(error);
+      } finally {
+        if (showBusy) {
+          setBusy(false);
+        }
+      }
+    }
+
+    async function loadQueue() {
+      setBusy(true);
+      try {
+        currentQueue = await request("/api/v1/approvals?status=pending");
+        renderQueue();
+        renderJson();
+      } catch (error) {
+        showError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function resolveApproval(action) {
+      if (!currentRun || !pendingApproval) {
+        return;
+      }
+
+      setBusy(true);
+      try {
+        currentRun = await request(
+          `/api/v1/runs/${encodeURIComponent(currentRun.run_id)}/approvals/${encodeURIComponent(pendingApproval.approval_id)}/${action}`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              expected_revision: currentRun.state_revision,
+              note: els.approvalNote.value
+            })
+          }
+        );
+        currentEvents = null;
+        renderAll();
+        await loadEvents(false);
+      } catch (error) {
+        showError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function renderAll() {
+      renderMetrics();
+      renderPlan();
+      renderApprovals();
+      renderApprovalPanel();
+      renderJson();
+    }
+
+    function renderMetrics() {
+      const run = currentRun;
+      els.metricStatus.innerHTML = run
+        ? `<span class="badge ${escapeHtml(run.run_status)}">${escapeHtml(run.run_status)}</span>`
+        : "-";
+      els.metricRevision.textContent = run ? run.state_revision : "0";
+      els.metricEvents.textContent = run ? run.event_count : "0";
+      els.metricApprovals.textContent = run ? run.approval_count : "0";
+    }
+
+    function renderPlan() {
+      const rows = currentRun && currentRun.plan_steps ? currentRun.plan_steps : [];
+
+      if (!rows.length) {
+        els.planRows.innerHTML = `<tr><td colspan="4" class="notice">暂无数据</td></tr>`;
+        return;
+      }
+
+      els.planRows.innerHTML = rows.map((step) => `
+        <tr>
+          <td>${escapeHtml(step.step_id)}</td>
+          <td>${escapeHtml(step.goal)}</td>
+          <td>${escapeHtml(step.success_criteria)}</td>
+          <td><span class="badge ${escapeHtml(step.status)}">${escapeHtml(step.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderApprovals() {
+      const rows = currentRun && currentRun.approvals ? currentRun.approvals : [];
+
+      if (!rows.length) {
+        els.approvalRows.innerHTML = `<tr><td colspan="5" class="notice">暂无数据</td></tr>`;
+        return;
+      }
+
+      els.approvalRows.innerHTML = rows.map((approval) => `
+        <tr>
+          <td>${escapeHtml(approval.approval_id)}</td>
+          <td>${escapeHtml(approval.tool_name)}</td>
+          <td>${escapeHtml((approval.argument_keys || []).join(", "))}</td>
+          <td><span class="badge ${escapeHtml(approval.status)}">${escapeHtml(approval.status)}</span></td>
+          <td>${approval.has_resolution_note ? "yes" : "no"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderApprovalPanel() {
+      pendingApproval = currentRun ? currentRun.pending_approval : null;
+
+      if (!pendingApproval) {
+        els.approvalNotice.textContent = "当前没有 pending approval。";
+        els.approveBtn.disabled = true;
+        els.rejectBtn.disabled = true;
+        return;
+      }
+
+      els.approvalNotice.innerHTML = `
+        <div><strong>${escapeHtml(pendingApproval.tool_name)}</strong></div>
+        <div>approval_id: ${escapeHtml(pendingApproval.approval_id)}</div>
+        <div>side_effect_level: ${escapeHtml(pendingApproval.side_effect_level)}</div>
+        <div>argument_keys: ${escapeHtml((pendingApproval.argument_keys || []).join(", "))}</div>
+      `;
+
+      els.approveBtn.disabled = busy;
+      els.rejectBtn.disabled = busy;
+    }
+
+    function renderQueue() {
+      const rows = currentQueue && currentQueue.approvals ? currentQueue.approvals : [];
+
+      if (!rows.length) {
+        els.queueList.textContent = "当前没有待审批记录。";
+        return;
+      }
+
+      els.queueList.innerHTML = rows.map((item) => `
+        <div style="border-top:1px solid var(--line); padding-top:10px; margin-top:10px;">
+          <div><strong>${escapeHtml(item.approval.tool_name)}</strong></div>
+          <div>run_id: ${escapeHtml(item.run_id)}</div>
+          <div>requester: ${escapeHtml(item.requester_user_id)}</div>
+          <div>approval_id: ${escapeHtml(item.approval.approval_id)}</div>
+          <button style="margin-top:8px;" data-run-id="${escapeHtml(item.run_id)}">载入这个 Run</button>
+        </div>
+      `).join("");
+
+      els.queueList.querySelectorAll("button[data-run-id]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          els.runId.value = button.dataset.runId;
+          await loadRun();
+        });
+      });
+    }
+
+    function renderEvents() {
+      const events = currentEvents && currentEvents.events ? currentEvents.events : [];
+
+      if (!events.length) {
+        els.eventList.innerHTML = `<div class="notice">暂无事件</div>`;
+        return;
+      }
+
+      els.eventList.innerHTML = events.map((event) => `
+        <div class="event">
+          <div>#${escapeHtml(event.sequence)}</div>
+          <div>
+            <div><strong>${escapeHtml(event.event_type)}</strong> <span class="badge">${escapeHtml(event.actor)}</span></div>
+            <div class="notice">${escapeHtml(event.message)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderJson() {
+      els.jsonOutput.textContent = JSON.stringify({
+        run: currentRun,
+        events: currentEvents,
+        queue: currentQueue
+      }, null, 2);
+    }
+
+    function renderJsonObject(value) {
+      els.jsonOutput.textContent = JSON.stringify(value, null, 2);
+      setActiveView("json");
+    }
+
+    function showError(error) {
+      els.jsonOutput.textContent = JSON.stringify({
+        error: error.message
+      }, null, 2);
+      setActiveView("json");
+    }
+
+    function setActiveView(name) {
+      document.querySelectorAll(".tab").forEach((button) => {
+        button.classList.toggle("active", button.dataset.view === name);
+      });
+
+      document.querySelectorAll(".view").forEach((view) => {
+        view.classList.toggle("active", view.id === `view-${name}`);
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.addEventListener("click", () => setActiveView(button.dataset.view));
+    });
+
+    els.registerBtn.addEventListener("click", registerUser);
+    els.loginBtn.addEventListener("click", loginUser);
+    els.meBtn.addEventListener("click", loadCurrentUser);
+    els.createRunBtn.addEventListener("click", createRun);
+    els.healthBtn.addEventListener("click", checkHealth);
+    els.loadRunBtn.addEventListener("click", loadRun);
+    els.loadEventsBtn.addEventListener("click", () => loadEvents(true));
+    els.loadQueueBtn.addEventListener("click", loadQueue);
+    els.approveBtn.addEventListener("click", () => resolveApproval("approve"));
+    els.rejectBtn.addEventListener("click", () => resolveApproval("reject"));
+
+    checkHealth();
+    renderAll();
+  </script>
+</body>
+</html>

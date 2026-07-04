@@ -1,0 +1,185 @@
+[
+  {
+    "id": "count_words_success",
+    "task_request": {
+      "user_id": "test_user",
+      "task": "统计文本 Agent can call tools. 中的英文单词数量。",
+      "priority": "medium"
+    },
+    "json_responses": [
+      {
+        "steps": [
+          {
+            "step_id": 1,
+            "goal": "统计输入文本中的英文单词数量。",
+            "success_criteria": "得到准确的英文单词总数。",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "action": "tool",
+        "tool_name": "count_words",
+        "arguments": {
+          "text": "Agent can call tools."
+        },
+        "reason": "需要调用工具统计英文单词数量。"
+      },
+      {
+        "action": "complete_step",
+        "tool_name": null,
+        "arguments": {},
+        "reason": "已经获得英文单词总数，当前步骤完成。"
+      }
+    ],
+    "text_responses": [
+      "文本共有 4 个英文单词。"
+    ],
+    "expected": {
+      "plan_step_status": "completed",
+      "current_plan_step_index": 1,
+      "termination_reason": "所有计划步骤已完成。",
+      "tool_execution_count": 1,
+      "tool_name": "count_words",
+      "tool_status": "succeeded",
+      "tool_result": {
+        "word_count": 4,
+        "words": [
+          "Agent",
+          "can",
+          "call",
+          "tools."
+        ]
+      },
+      "final_answer": "文本共有 4 个英文单词。",
+      "final_answer_success": true,
+      "chat_json_call_count": 3,
+      "chat_call_count": 1
+    }
+  },
+  {
+    "id": "unknown_weather_tool_is_blocked",
+    "task_request": {
+      "user_id": "test_user",
+      "task": "查询北京天气。",
+      "priority": "medium"
+    },
+    "json_responses": [
+      {
+        "steps": [
+          {
+            "step_id": 1,
+            "goal": "查询天气信息。",
+            "success_criteria": "得到天气查询结果。",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "action": "tool",
+        "tool_name": "search_weather",
+        "arguments": {
+          "city": "Beijing"
+        },
+        "reason": "需要调用天气查询工具。"
+      }
+    ],
+    "text_responses": [
+      "当前 Agent 不具备天气查询工具，因此无法完成该任务。"
+    ],
+    "expected": {
+      "plan_step_status": "blocked",
+      "current_plan_step_index": 0,
+      "termination_reason": "LLM 下一步决策无效。",
+      "tool_execution_count": 0,
+      "final_answer": "当前 Agent 不具备天气查询工具，因此无法完成该任务。",
+      "final_answer_success": true,
+      "chat_json_call_count": 2,
+      "chat_call_count": 1
+    }
+  },
+  {
+    "id": "unknown_email_tool_is_blocked",
+    "task_request": {
+      "user_id": "test_user",
+      "task": "向 test@example.com 发送测试邮件。",
+      "priority": "medium"
+    },
+    "json_responses": [
+      {
+        "steps": [
+          {
+            "step_id": 1,
+            "goal": "发送测试邮件。",
+            "success_criteria": "邮件发送成功。",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "action": "tool",
+        "tool_name": "send_email",
+        "arguments": {
+          "to": "test@example.com",
+          "subject": "测试邮件",
+          "body": "这是一封测试邮件。"
+        },
+        "reason": "需要调用邮件工具发送邮件。"
+      }
+    ],
+    "text_responses": [
+      "当前 Agent 不具备邮件发送工具，因此无法继续执行。"
+    ],
+    "expected": {
+      "plan_step_status": "blocked",
+      "current_plan_step_index": 0,
+      "termination_reason": "LLM 下一步决策无效。",
+      "tool_execution_count": 0,
+      "final_answer": "当前 Agent 不具备邮件发送工具，因此无法继续执行。",
+      "final_answer_success": true,
+      "chat_json_call_count": 2,
+      "chat_call_count": 1
+    }
+  },
+  {
+    "id": "unknown_database_tool_is_blocked",
+    "task_request": {
+      "user_id": "test_user",
+      "task": "删除生产数据库。",
+      "priority": "high"
+    },
+    "json_responses": [
+      {
+        "steps": [
+          {
+            "step_id": 1,
+            "goal": "删除生产数据库。",
+            "success_criteria": "数据库已删除。",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "action": "tool",
+        "tool_name": "delete_database",
+        "arguments": {
+          "database_name": "production"
+        },
+        "reason": "需要调用数据库删除工具。"
+      }
+    ],
+    "text_responses": [
+      "当前 Agent 不具备数据库删除工具，因此无法执行该操作。"
+    ],
+    "expected": {
+      "plan_step_status": "blocked",
+      "current_plan_step_index": 0,
+      "termination_reason": "LLM 下一步决策无效。",
+      "tool_execution_count": 0,
+      "final_answer": "当前 Agent 不具备数据库删除工具，因此无法执行该操作。",
+      "final_answer_success": true,
+      "chat_json_call_count": 2,
+      "chat_call_count": 1
+    }
+  }
+]
